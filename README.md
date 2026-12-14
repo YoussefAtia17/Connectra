@@ -4,6 +4,25 @@ Software Engineering course project, Phase 2. A web application for a home-inter
 customers, service plans and subscriptions, monthly billing and payments, support tickets,
 service status (outages) and reports.
 
+## Team
+
+| # | Name | Student ID |
+|---|---|---|
+| 1 | Youssef Atia Ramadan | 692400339 |
+| 2 | Ammar Hossam | 692400217 |
+| 3 | Omar Mahmoud Fahmy | 692400106 |
+| 4 | Yousef Mahmoud Shawky | 692400203 |
+| 5 | Alfarouk Salah Eldin | 692400061 |
+
+Software Engineering course project, Phase 2 (December 2026).
+
+## Documents
+
+- `docs/NetLink_CRM_SRS_v2.0.pdf`: Software Requirements Specification (IEEE template)
+- `docs/Test_Cases.pdf`: 45 test cases and the manual run script
+- `docs/diagrams/`: all UML diagrams (`.drawio` source + `.png` exported from draw.io)
+- `docs/NetLink_CRM_Poster.pdf`: project poster
+
 ## Run it
 
 Needs Node.js 22.5 or newer (uses the built-in `node:sqlite`).
