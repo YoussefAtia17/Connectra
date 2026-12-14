@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/tickets">Tickets</a></li><li class="breadcrumb-item active">#<%= t.ticket_id %></li></ol></nav>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <h1 class="h4 mb-1">#<%= t.ticket_id %> <%= t.subject %></h1>
+        <div><span class="badge bg-<%= badge(t.priority) %>"><%= t.priority %></span> <span class="badge bg-<%= badge(t.status) %>"><%= t.status %></span></div>
+      </div>
+      <p class="text-muted small mb-2"><%= t.type %> · opened <%= t.created_at %> · customer <a href="/customers/<%= t.customer_id %>"><%= t.customer_name %></a> (<%= t.customer_phone %>)</p>
+      <p class="mb-0" style="white-space:pre-line"><%= t.description %></p>
+      <% if (t.outage_id) { %><div class="alert alert-<%= t.outage_state === 'Active' ? 'danger' : 'secondary' %> mt-3 mb-0 py-2"><i class="bi bi-broadcast"></i> Linked to area <%= t.outage_type.toLowerCase() %>: <%= t.outage_description %> (<%= t.outage_state %>)</div><% } %>
+      <% if (t.rating) { %><p class="mt-3 mb-0">Customer rating: <% for (let i = 1; i <= 5; i++) { %><i class="bi bi-star<%= i <= t.rating ? '-fill text-warning' : '' %>"></i><% } %></p><% } %>
+    </div></div>
+    <div class="card"><div class="card-header"><i class="bi bi-chat-left-text"></i> Comments</div><div class="card-body">
+      <% if (!comments.length) { %><p class="text-muted">No comments yet.</p><% } %>
+      <% for (const cm of comments) { %>
+        <div class="comment <%= cm.role === 'Customer' ? '' : 'staff' %> ps-3 mb-3"><div class="small text-muted"><b><%= cm.username %></b> (<%= cm.role %>) · <%= cm.created_at %></div><div style="white-space:pre-line"><%= cm.comment %></div></div>
+      <% } %>
+      <% if (t.status !== 'Closed') { %>
+      <form method="post" action="/tickets/<%= t.ticket_id %>/comment"><div class="input-group">
+        <input class="form-control" name="comment" placeholder="Write a comment…" aria-label="Comment" required><button class="btn btn-outline-primary">Add</button></div></form>
+      <% } %>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <% if (['Agent','TechSupport','Admin'].includes(user.role) && t.status !== 'Closed') { %>
+    <div class="card mb-3"><div class="card-header">Assign</div><div class="card-body">
+      <p class="small mb-2">Currently: <b><%= t.assignee_name || 'Not assigned' %></b></p>
+      <form method="post" action="/tickets/<%= t.ticket_id %>/assign"><div class="input-group">
+        <select class="form-select" name="employee_id" aria-label="Employee"><option value="">— Unassigned —</option>
+          <% for (const e of employees) { %><option value="<%= e.employee_id %>" <%= e.employee_id === t.assigned_to ? 'selected' : '' %>><%= e.full_name %> (<%= e.role === 'TechSupport' ? 'Tech' : 'Agent' %>)</option><% } %></select>
+        <button class="btn btn-outline-primary">Assign</button></div></form>
+    </div></div>
+    <% if (next.length) { %>
+    <div class="card"><div class="card-header">Update status</div><div class="card-body">
+      <form method="post" action="/tickets/<%= t.ticket_id %>/status">
+        <select class="form-select mb-2" name="status" aria-label="New status"><% for (const s of next) { %><option value="<%= s %>"><%= s === 'InProgress' ? 'In progress' : s %></option><% } %></select>
+        <textarea class="form-control mb-2" name="comment" rows="3" placeholder="Note (required when resolving)"></textarea>
+        <button class="btn btn-primary w-100">Update</button>
+      </form>
+      <p class="form-text mb-0">The customer is notified by SMS on every status change.</p>
+    </div></div>
+    <% } %>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

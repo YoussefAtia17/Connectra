@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/plans">Service plans</a></li><li class="breadcrumb-item active"><%= title %></li></ol></nav>
+<div class="card" style="max-width:640px"><div class="card-header"><%= title %></div><div class="card-body">
+  <form method="post" action="<%= p.plan_id ? '/plans/' + p.plan_id : '/plans' %>" novalidate>
+    <div class="mb-3"><label class="form-label" for="name">Plan name *</label>
+      <input class="form-control<%= isInvalid(errors,'name') %>" id="name" name="name" value="<%= p.name || '' %>"><%- fieldError(errors,'name') %></div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4"><label class="form-label" for="speed_mbps">Speed (Mbps) *</label>
+        <input class="form-control<%= isInvalid(errors,'speed_mbps') %>" id="speed_mbps" name="speed_mbps" type="number" min="1" value="<%= p.speed_mbps ?? '' %>"><%- fieldError(errors,'speed_mbps') %></div>
+      <div class="col-sm-4"><label class="form-label" for="quota_gb">Quota (GB)</label>
+        <input class="form-control<%= isInvalid(errors,'quota_gb') %>" id="quota_gb" name="quota_gb" type="number" min="1" value="<%= p.quota_gb ?? '' %>" placeholder="Unlimited"><%- fieldError(errors,'quota_gb') %></div>
+      <div class="col-sm-4"><label class="form-label" for="monthly_price">Price (EGP) *</label>
+        <input class="form-control<%= isInvalid(errors,'monthly_price') %>" id="monthly_price" name="monthly_price" type="number" step="0.01" min="0" value="<%= p.monthly_price ?? '' %>"><%- fieldError(errors,'monthly_price') %></div>
+    </div>
+    <div class="mb-3"><label class="form-label" for="description">Description</label>
+      <textarea class="form-control" id="description" name="description" rows="2"><%= p.description || '' %></textarea></div>
+    <button class="btn btn-primary">Save</button> <a class="btn btn-outline-secondary" href="/plans">Cancel</a>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

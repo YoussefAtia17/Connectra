@@ -1,0 +1,64 @@
+# NetLink CRM — ISP Customer Relationship Management System
+
+Software Engineering course project, Phase 2. A web application for a home-internet provider:
+customers, service plans and subscriptions, monthly billing and payments, support tickets,
+service status (outages) and reports.
+
+## Run it
+
+Needs Node.js 22.5 or newer (uses the built-in `node:sqlite`).
+
+```bash
+npm install      # once
+npm run seed     # (re)create the demo database in data/isp_crm.db
+npm start        # http://localhost:3000
+npm test         # 44 automated test cases (node:test)
+```
+
+## Demo accounts
+
+All demo accounts use the password `Crm@2026` (demo data only).
+
+| Role | Username |
+|---|---|
+| System Administrator | `admin` |
+| Customer Service Agent | `agent` |
+| Technical Support | `tech` |
+| Billing Officer | `billing` |
+| Manager | `manager` |
+| Customer (portal) | `ahmed.ali@mail.com` |
+
+Sandbox payment cards: `4242 4242 4242 4242` = approved, `4000 0000 0000 0002` = declined
+(any future expiry date, any 3-digit CVV).
+
+## Architecture
+
+Client–Server, with the server organised as **MVC** over a **repository** data layer.
+
+```
+routes/index.js      URL → controller, role checks (middleware/auth.js)
+controllers/         one controller per module: read request, call model, render view
+models/              business rules + SQL (Customer, Subscription, Invoice, Payment, Ticket, ...)
+views/               EJS templates + Bootstrap 5 (responsive)
+config/Database.js   Singleton database connection (node:sqlite)
+patterns/            EventBus + observers (Observer), PaymentGateway (Delegation), NetworkMonitor (Adapter)
+tests/               node:test test cases TC-01 … TC-45
+```
+
+## Design patterns
+
+* **Singleton** — `Database.getInstance()`; `new Database()` throws.
+* **Observer** — models publish events (`payment.received`, `ticket.statusChanged`, …) on `EventBus`;
+  `NotificationObserver` sends notifications and `AuditLogObserver` writes the audit log.
+* **Delegation** — `Payment` delegates card charging to a `PaymentGateway`
+  (`SandboxPaymentGateway` now), replaceable with `Payment.setGateway()`.
+
+## Modules
+
+| Module | Main screens |
+|---|---|
+| M1 Accounts & Customers | Login, customers, customer profile, users, audit log |
+| M2 Plans & Subscriptions | Plans, subscriptions, change plan |
+| M3 Billing & Payments | Billing run, overdue check, invoices, online payment, receipts |
+| M4 Support Tickets | Tickets, assign, status flow, comments, rating |
+| M5 Status & Reports | Service status board, outages, line check, reports + CSV export |

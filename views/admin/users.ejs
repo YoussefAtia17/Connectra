@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Users &amp; roles</h1>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card"><div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Name</th><th>Username</th><th>Role</th><th class="d-none d-md-table-cell">Last login</th><th>Status</th><th></th></tr></thead>
+        <tbody><% for (const u of users) { %>
+          <tr><td><%= u.full_name %><div class="small text-muted"><%= u.job_title %></div></td><td><%= u.username %></td><td><%= u.role %></td>
+          <td class="d-none d-md-table-cell small"><%= u.last_login || '—' %></td><td><span class="badge bg-<%= badge(u.status) %>"><%= u.status %></span></td>
+          <td class="text-nowrap">
+            <% if (u.user_id !== user.userId) { %>
+            <form class="d-inline" method="post" action="/admin/users/<%= u.user_id %>/status"><input type="hidden" name="status" value="<%= u.status === 'Active' ? 'Locked' : 'Active' %>">
+              <button class="btn btn-sm btn-outline-<%= u.status === 'Active' ? 'danger' : 'success' %>"><%= u.status === 'Active' ? 'Lock' : 'Unlock' %></button></form>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#pw<%= u.user_id %>">Reset password</button>
+            <form class="collapse mt-2" id="pw<%= u.user_id %>" method="post" action="/admin/users/<%= u.user_id %>/password"><div class="input-group input-group-sm">
+              <input class="form-control" name="password" type="text" placeholder="New temporary password" required><button class="btn btn-primary">Set</button></div></form>
+            <% } %>
+          </td></tr>
+        <% } %></tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header"><i class="bi bi-person-plus"></i> New staff user</div><div class="card-body">
+      <form method="post" action="/admin/users" novalidate>
+        <div class="mb-2"><label class="form-label small" for="full_name">Full name</label><input class="form-control<%= isInvalid(errors,'full_name') %>" id="full_name" name="full_name" value="<%= f.full_name || '' %>"><%- fieldError(errors,'full_name') %></div>
+        <div class="mb-2"><label class="form-label small" for="un">Username</label><input class="form-control<%= isInvalid(errors,'username') %>" id="un" name="username" value="<%= f.username || '' %>"><%- fieldError(errors,'username') %></div>
+        <div class="mb-2"><label class="form-label small" for="em">E-mail</label><input class="form-control<%= isInvalid(errors,'email') %>" id="em" name="email" type="email" value="<%= f.email || '' %>"><%- fieldError(errors,'email') %></div>
+        <div class="mb-2"><label class="form-label small" for="ph">Phone</label><input class="form-control" id="ph" name="phone" value="<%= f.phone || '' %>"></div>
+        <div class="mb-2"><label class="form-label small" for="role">Role</label><select class="form-select<%= isInvalid(errors,'role') %>" id="role" name="role"><option value="">Choose…</option>
+          <% for (const [v, l] of [['Agent','Customer Service Agent'], ['TechSupport','Technical Support'], ['Billing','Billing Officer'], ['Manager','Manager'], ['Admin','System Administrator']]) { %><option value="<%= v %>" <%= f.role === v ? 'selected' : '' %>><%= l %></option><% } %></select><%- fieldError(errors,'role') %></div>
+        <div class="mb-3"><label class="form-label small" for="pw">Temporary password</label><input class="form-control<%= isInvalid(errors,'password') %>" id="pw" name="password" type="text"><%- fieldError(errors,'password') %></div>
+        <button class="btn btn-primary w-100">Create user</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<nav aria-label="breadcrumb" class="no-print"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="<%= portal ? '/portal/invoices' : '/billing' %>"><%= portal ? 'My invoices' : 'Billing' %></a></li><li class="breadcrumb-item active"><%= inv.invoice_number %></li></ol></nav>
+<div class="card mx-auto" style="max-width:760px">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between flex-wrap">
+      <div><h2 class="h4 mb-0"><i class="bi bi-router text-primary"></i> NetLink</h2><span class="text-muted small">Internet Service Provider</span></div>
+      <div class="text-end"><h3 class="h5 mb-0">Invoice <%= inv.invoice_number %></h3><span class="badge bg-<%= badge(inv.status) %>"><%= inv.status %></span></div>
+    </div>
+    <hr>
+    <div class="row small mb-3">
+      <div class="col-sm-6"><b>Billed to:</b> <%= inv.customer_name %><br><b>Plan:</b> <%= inv.plan_name %></div>
+      <div class="col-sm-6 text-sm-end"><b>Billing month:</b> <%= inv.billing_month %><br><b>Issue date:</b> <%= inv.issue_date %><br><b>Due date:</b> <%= inv.due_date %></div>
+    </div>
+    <table class="table">
+      <tr><td>Monthly subscription — <%= inv.plan_name %></td><td class="text-end"><%= money(inv.amount) %> EGP</td></tr>
+      <tr><td>VAT 14%</td><td class="text-end"><%= money(inv.tax) %> EGP</td></tr>
+      <tr class="fw-bold"><td>Total</td><td class="text-end"><%= money(inv.total) %> EGP</td></tr>
+    </table>
+    <% if (payments.length) { %>
+      <h6>Payments</h6>
+      <ul class="small"><% for (const p of payments) { %><li><%= p.paid_at %> — <%= p.method %> — <%= money(p.amount) %> EGP — <span class="badge bg-<%= badge(p.status) %>"><%= p.status %></span>
+        <% if (p.status === 'Success') { %>(<a href="/billing/receipt/<%= p.payment_id %>">receipt <%= p.transaction_ref %></a>)<% } %></li><% } %></ul>
+    <% } %>
+    <div class="d-flex flex-wrap gap-2 no-print">
+      <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+      <% if (['Unpaid','Overdue'].includes(inv.status)) { %>
+        <% if (portal) { %><a class="btn btn-success" href="/portal/invoices/<%= inv.invoice_id %>/pay"><i class="bi bi-credit-card"></i> Pay online</a><% } %>
+        <% if (!portal && ['Billing','Admin'].includes(user.role)) { %>
+        <form method="post" action="/billing/invoices/<%= inv.invoice_id %>/pay" class="d-flex gap-2" data-confirm="Record this branch payment?">
+          <select class="form-select" name="method" aria-label="Method"><option>Cash</option><option>Card</option><option>Wallet</option><option value="BankTransfer">Bank transfer</option></select>
+          <button class="btn btn-success text-nowrap"><i class="bi bi-cash"></i> Record payment</button>
+        </form>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,9 @@
+</main>
+<% if (user) { %><footer class="text-center text-muted small py-3">NetLink ISP CRM · Software Engineering project · <%= new Date().getFullYear() %></footer><% } %>
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Ask for confirmation before important actions (forms with data-confirm)
+  document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+</script>
+</body>
+</html>

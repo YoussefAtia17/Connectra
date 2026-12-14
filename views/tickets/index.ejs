@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Tickets</h1>
+<form class="card card-body mb-3" method="get" action="/tickets">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4"><label class="form-label small" for="ts">Status</label>
+      <select class="form-select" id="ts" name="status"><% for (const [v, l] of [['active','Open / in progress'], ['', 'All'], ['Open','Open'], ['InProgress','In progress'], ['Resolved','Resolved'], ['Reopened','Reopened'], ['Closed','Closed']]) { %><option value="<%= v %>" <%= filter.status === v ? 'selected' : '' %>><%= l %></option><% } %></select></div>
+    <div class="col-sm-3"><label class="form-label small" for="tt">Type</label>
+      <select class="form-select" id="tt" name="type"><% for (const v of ['', 'Technical', 'Billing', 'Complaint', 'Inquiry']) { %><option value="<%= v %>" <%= filter.type === v ? 'selected' : '' %>><%= v || 'All' %></option><% } %></select></div>
+    <div class="col-sm-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="mine" value="1" id="mine" <%= mine ? 'checked' : '' %>><label class="form-check-label" for="mine">Assigned to me</label></div></div>
+    <div class="col-sm-3"><button class="btn btn-outline-primary w-100"><i class="bi bi-funnel"></i> Filter</button></div>
+  </div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>#</th><th>Subject</th><th>Customer</th><th class="d-none d-md-table-cell">Type</th><th>Priority</th><th class="d-none d-lg-table-cell">Assigned to</th><th class="d-none d-lg-table-cell">Opened</th><th>Status</th></tr></thead>
+    <tbody>
+      <% if (!tickets.length) { %><tr><td colspan="8" class="text-center text-muted py-4">No tickets.</td></tr><% } %>
+      <% for (const t of tickets) { %>
+      <tr onclick="location='/tickets/<%= t.ticket_id %>'" style="cursor:pointer">
+        <td><%= t.ticket_id %></td><td><a href="/tickets/<%= t.ticket_id %>"><%= t.subject %></a><% if (t.outage_id) { %> <i class="bi bi-broadcast text-danger" title="Linked to outage"></i><% } %></td>
+        <td><%= t.customer_name %></td><td class="d-none d-md-table-cell"><%= t.type %></td><td><span class="badge bg-<%= badge(t.priority) %>"><%= t.priority %></span></td>
+        <td class="d-none d-lg-table-cell"><%= t.assignee_name || '—' %></td><td class="d-none d-lg-table-cell small"><%= t.created_at.slice(0,16) %></td>
+        <td><span class="badge bg-<%= badge(t.status) %>"><%= t.status %></span></td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div></div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,7 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Notifications</h1>
+<div class="card"><ul class="list-group list-group-flush">
+  <% if (!list.length) { %><li class="list-group-item text-muted">No notifications.</li><% } %>
+  <% for (const n of list) { %><li class="list-group-item <%= n.is_read ? '' : 'fw-semibold' %>"><span class="badge bg-light text-dark border"><%= n.channel %></span> <%= n.message %><div class="small text-muted fw-normal"><%= n.sent_at %></div></li><% } %>
+</ul></div>
+<%- include('../partials/footer') %>

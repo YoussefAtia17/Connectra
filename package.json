@@ -1,0 +1,19 @@
+{
+  "name": "isp-crm",
+  "version": "1.0.0",
+  "description": "ISP Customer Relationship Management system (Software Engineering course project)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "seed": "node config/seed.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0"
+  }
+}

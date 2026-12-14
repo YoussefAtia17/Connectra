@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Audit log <small class="text-muted fs-6">(latest 200 actions)</small></h1>
+<div class="card"><div class="table-responsive">
+  <table class="table table-sm table-striped mb-0">
+    <thead class="table-light"><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>ID</th><th class="d-none d-md-table-cell">IP</th></tr></thead>
+    <tbody><% for (const l of logs) { %><tr><td><%= l.log_id %></td><td class="small"><%= l.timestamp %></td><td><%= l.username || '—' %></td><td><code><%= l.action %></code></td><td><%= l.entity || '' %></td><td><%= l.entity_id || '' %></td><td class="d-none d-md-table-cell small"><%= l.ip_address || '' %></td></tr><% } %></tbody>
+  </table>
+</div></div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,14 @@
+body { background: #f4f6f9; }
+.navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.navbar .nav-link.active { font-weight: 600; }
+.stat-card .display-6 { font-weight: 600; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card-header { background: #fff; font-weight: 600; }
+.table > :not(caption) > * > * { vertical-align: middle; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; background: linear-gradient(135deg, #0d3b66 0%, #1d6fa5 100%); }
+.receipt { max-width: 560px; }
+.comment { border-left: 3px solid #0d6efd; }
+.comment.staff { border-left-color: #198754; }
+.plan-card.current { outline: 2px solid #198754; }
+@media print { .navbar, .no-print, footer { display: none !important; } body { background: #fff; } .card { box-shadow: none; } }
+.navbar .nav-link { white-space: nowrap; }

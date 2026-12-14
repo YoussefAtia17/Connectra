@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Subscriptions</h1>
+<ul class="nav nav-pills mb-3 flex-wrap">
+  <% for (const s of ['', 'Pending', 'Active', 'Suspended', 'Cancelled']) { %>
+  <li class="nav-item"><a class="nav-link<%= status === s ? ' active' : '' %>" href="/subscriptions<%= s ? '?status=' + s : '' %>"><%= s || 'All' %></a></li>
+  <% } %>
+</ul>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>ID</th><th>Customer</th><th>Plan</th><th class="d-none d-md-table-cell">Start</th><th class="d-none d-md-table-cell">IP</th><th>Status</th></tr></thead>
+    <tbody>
+      <% if (!subs.length) { %><tr><td colspan="6" class="text-center text-muted py-4">No subscriptions.</td></tr><% } %>
+      <% for (const s of subs) { %>
+      <tr><td><%= s.subscription_id %></td><td><a href="/customers/<%= s.customer_id %>"><%= s.customer_name %></a></td>
+        <td><%= s.plan_name %><% if (s.next_plan_name) { %> <i class="bi bi-arrow-right"></i> <%= s.next_plan_name %><% } %></td>
+        <td class="d-none d-md-table-cell"><%= s.start_date %></td><td class="d-none d-md-table-cell"><%= s.ip_address || '—' %></td>
+        <td><span class="badge bg-<%= badge(s.status) %>"><%= s.status %></span></td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div></div>
+<%- include('../partials/footer') %>

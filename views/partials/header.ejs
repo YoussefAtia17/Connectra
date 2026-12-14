@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · NetLink CRM</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<% if (user) { const r = user.role; const on = (p) => path === p || (p !== '/' && path.startsWith(p)) ? ' active' : ''; %>
+<nav class="navbar navbar-expand-xl navbar-dark bg-primary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="<%= r === 'Customer' ? '/portal' : '/' %>"><i class="bi bi-router"></i> NetLink CRM</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+      <% if (r === 'Customer') { %>
+        <li class="nav-item"><a class="nav-link<%= path === '/portal' ? ' active' : '' %>" href="/portal"><i class="bi bi-house"></i> Home</a></li>
+        <li class="nav-item"><a class="nav-link<%= on('/portal/plan') %>" href="/portal/plan"><i class="bi bi-speedometer2"></i> My plan</a></li>
+        <li class="nav-item"><a class="nav-link<%= on('/portal/invoices') %>" href="/portal/invoices"><i class="bi bi-receipt"></i> Invoices</a></li>
+        <li class="nav-item"><a class="nav-link<%= on('/portal/tickets') %>" href="/portal/tickets"><i class="bi bi-life-preserver"></i> Support</a></li>
+        <li class="nav-item"><a class="nav-link<%= on('/portal/status') %>" href="/portal/status"><i class="bi bi-broadcast"></i> Service status</a></li>
+      <% } else { %>
+        <li class="nav-item"><a class="nav-link<%= path === '/' ? ' active' : '' %>" href="/"><i class="bi bi-grid"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link<%= on('/customers') %>" href="/customers"><i class="bi bi-people"></i> Customers</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle<%= on('/plans') || on('/subscriptions') %>" href="#" data-bs-toggle="dropdown"><i class="bi bi-speedometer2"></i> Plans</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/plans">Service plans</a></li>
+            <li><a class="dropdown-item" href="/subscriptions">Subscriptions</a></li>
+          </ul>
+        </li>
+        <% if (['Billing','Agent','Manager','Admin'].includes(r)) { %><li class="nav-item"><a class="nav-link<%= on('/billing') %>" href="/billing"><i class="bi bi-receipt"></i> Billing</a></li><% } %>
+        <li class="nav-item"><a class="nav-link<%= on('/tickets') %>" href="/tickets"><i class="bi bi-life-preserver"></i> Tickets</a></li>
+        <li class="nav-item"><a class="nav-link<%= on('/status') %>" href="/status"><i class="bi bi-broadcast"></i> Service status</a></li>
+        <% if (['Manager','Admin'].includes(r)) { %><li class="nav-item"><a class="nav-link<%= on('/reports') %>" href="/reports"><i class="bi bi-bar-chart"></i> Reports</a></li><% } %>
+        <% if (r === 'Admin') { %>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle<%= on('/admin') %>" href="#" data-bs-toggle="dropdown"><i class="bi bi-shield-lock"></i> Admin</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/admin/users">Users &amp; roles</a></li>
+            <li><a class="dropdown-item" href="/admin/audit">Audit log</a></li>
+          </ul>
+        </li>
+        <% } else if (r === 'Manager') { %><li class="nav-item"><a class="nav-link<%= on('/admin/audit') %>" href="/admin/audit"><i class="bi bi-journal-text"></i> Audit log</a></li><% } %>
+      <% } %>
+      </ul>
+      <ul class="navbar-nav">
+        <% if (r === 'Customer') { %>
+        <li class="nav-item"><a class="nav-link<%= on('/portal/notifications') %>" href="/portal/notifications" title="Notifications"><i class="bi bi-bell"></i><% if (unread) { %> <span class="badge bg-danger"><%= unread %></span><% } %></a></li>
+        <% } %>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> <%= user.name %></a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted"><%= roleName %></span></li>
+            <% if (r === 'Customer') { %><li><a class="dropdown-item" href="/portal/profile">My profile</a></li><% } %>
+            <li><a class="dropdown-item" href="/password">Change password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="/logout"><button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Logout</button></form></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<% } %>
+<main class="<%= user ? 'container-lg py-4' : '' %>">
+<% if (flash && user) { %>
+  <div class="alert alert-<%= flash.type %> alert-dismissible fade show" role="alert">
+    <%= flash.text %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>

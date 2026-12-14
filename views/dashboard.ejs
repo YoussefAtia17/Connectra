@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div><h1 class="h3 mb-0">Welcome, <%= user.name %></h1><span class="text-muted"><%= roleName %></span></div>
+  <div class="mt-2 mt-md-0">
+    <% if (['Agent','Admin'].includes(user.role)) { %><a href="/customers/new" class="btn btn-primary"><i class="bi bi-person-plus"></i> New customer</a><% } %>
+    <% if (['Billing','Admin'].includes(user.role)) { %><a href="/billing" class="btn btn-outline-primary"><i class="bi bi-receipt"></i> Billing run</a><% } %>
+    <% if (['Manager','Admin'].includes(user.role)) { %><a href="/reports" class="btn btn-outline-primary"><i class="bi bi-bar-chart"></i> Reports</a><% } %>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <% const cards = [
+    ['Active customers', stats.customers, 'people', 'primary', '/customers'],
+    ['Active subscriptions', stats.active, 'wifi', 'success', '/subscriptions?status=Active'],
+    ['Pending installation', stats.pending, 'hourglass-split', 'warning', '/subscriptions?status=Pending'],
+    ['Suspended', stats.suspended, 'pause-circle', 'danger', '/subscriptions?status=Suspended'],
+    ['Open tickets', stats.openTickets, 'life-preserver', 'info', '/tickets'],
+    ['Unpaid invoices', stats.unpaid, 'receipt', 'warning', '/billing?status=Unpaid'],
+    ['Overdue invoices', stats.overdue, 'exclamation-octagon', 'danger', '/billing?status=Overdue'],
+    ['Active outages', stats.outages, 'broadcast', stats.outages ? 'danger' : 'success', '/status'],
+  ]; for (const [label, value, icon, color, href] of cards) { %>
+  <div class="col-6 col-md-3">
+    <a href="<%= href %>" class="text-decoration-none"><div class="card stat-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between"><span class="text-muted small"><%= label %></span><i class="bi bi-<%= icon %> text-<%= color %> fs-4"></i></div>
+      <div class="display-6 text-<%= color %>"><%= value %></div>
+    </div></div></a>
+  </div>
+  <% } %>
+</div>
+<div class="row g-3">
+  <% if (user.employeeId && ['Agent','TechSupport'].includes(user.role)) { %>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">My assigned tickets</div>
+      <div class="list-group list-group-flush">
+        <% if (!myTickets.length) { %><div class="list-group-item text-muted">No tickets assigned to you.</div><% } %>
+        <% for (const t of myTickets) { %>
+        <a class="list-group-item list-group-item-action" href="/tickets/<%= t.ticket_id %>">
+          <span class="badge bg-<%= badge(t.priority) %> me-1"><%= t.priority %></span> #<%= t.ticket_id %> <%= t.subject %>
+          <span class="badge bg-<%= badge(t.status) %> float-end"><%= t.status %></span></a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <% } %>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Latest open tickets</div>
+      <div class="list-group list-group-flush">
+        <% if (!latestTickets.length) { %><div class="list-group-item text-muted">No open tickets.</div><% } %>
+        <% for (const t of latestTickets) { %>
+        <a class="list-group-item list-group-item-action" href="/tickets/<%= t.ticket_id %>">
+          #<%= t.ticket_id %> <%= t.subject %> <small class="text-muted">· <%= t.customer_name %></small>
+          <span class="badge bg-<%= badge(t.status) %> float-end"><%= t.status %></span></a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

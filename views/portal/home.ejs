@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Hello, <%= c.full_name.split(' ')[0] %> 👋</h1>
+<% if (outage) { %><div class="alert alert-danger"><i class="bi bi-broadcast"></i> <b><%= outage.event_type %> in your area:</b> <%= outage.description %>. Our team is working on it.</div><% } %>
+<% if (sub && sub.status === 'Suspended') { %><div class="alert alert-warning"><i class="bi bi-pause-circle"></i> Your service is <b>suspended</b> because of unpaid invoices. Pay the overdue invoices to reactivate it automatically.</div><% } %>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">My plan</div>
+    <% if (sub) { %><div class="fs-4 fw-semibold"><%= sub.plan_name %></div><div><%= sub.speed_mbps %> Mbps · <%= sub.quota_gb ? sub.quota_gb + ' GB' : 'Unlimited' %></div><span class="badge bg-<%= badge(sub.status) %>"><%= sub.status %></span>
+    <% } else { %><div class="fs-5">No subscription</div><a href="/portal/plan" class="btn btn-sm btn-primary mt-2">Choose a plan</a><% } %>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Amount due</div>
+    <div class="fs-4 fw-semibold <%= due.some(i => i.status === 'Overdue') ? 'text-danger' : '' %>"><%= money(due.reduce((a, i) => a + i.total, 0)) %> EGP</div>
+    <div class="small"><%= due.length %> unpaid invoice(s)</div>
+    <% if (due.length) { %><a href="/portal/invoices/<%= due[due.length - 1].invoice_id %>/pay" class="btn btn-sm btn-success mt-2"><i class="bi bi-credit-card"></i> Pay now</a><% } %>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Service in my area</div>
+    <div class="fs-4 fw-semibold text-<%= outage ? 'danger' : 'success' %>"><%= outage ? outage.event_type : 'Normal' %></div>
+    <div class="small"><%= c.area_name %>, <%= c.city %></div>
+    <a href="/portal/tickets/new" class="btn btn-sm btn-outline-primary mt-2"><i class="bi bi-life-preserver"></i> Report a problem</a>
+  </div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">My recent tickets</div><div class="list-group list-group-flush">
+    <% if (!tickets.length) { %><div class="list-group-item text-muted">No tickets.</div><% } %>
+    <% for (const t of tickets) { %><a class="list-group-item list-group-item-action" href="/portal/tickets/<%= t.ticket_id %>">#<%= t.ticket_id %> <%= t.subject %> <span class="badge bg-<%= badge(t.status) %> float-end"><%= t.status %></span></a><% } %>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Latest notifications</div><ul class="list-group list-group-flush small">
+    <% if (!notifications.length) { %><li class="list-group-item text-muted">No notifications.</li><% } %>
+    <% for (const n of notifications) { %><li class="list-group-item"><%= n.message %><div class="text-muted"><%= n.sent_at %></div></li><% } %>
+  </ul></div></div>
+</div>
+<%- include('../partials/footer') %>

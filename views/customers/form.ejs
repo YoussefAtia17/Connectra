@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/customers">Customers</a></li><li class="breadcrumb-item active"><%= title %></li></ol></nav>
+<div class="card" style="max-width:820px">
+  <div class="card-header"><i class="bi bi-person-vcard"></i> <%= title %></div>
+  <div class="card-body">
+    <% if (errors.general) { %><div class="alert alert-danger"><%= errors.general %></div><% } %>
+    <form method="post" action="<%= isNew ? '/customers' : '/customers/' + c.customer_id %>" novalidate>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="national_id">National ID *</label>
+          <input class="form-control<%= isInvalid(errors,'national_id') %>" id="national_id" name="national_id" maxlength="14" inputmode="numeric"
+            value="<%= c.national_id || '' %>" <%= isNew ? '' : 'disabled' %>>
+          <%- fieldError(errors,'national_id') %>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="full_name">Full name *</label>
+          <input class="form-control<%= isInvalid(errors,'full_name') %>" id="full_name" name="full_name" value="<%= c.full_name || '' %>">
+          <%- fieldError(errors,'full_name') %>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="phone">Mobile phone *</label>
+          <input class="form-control<%= isInvalid(errors,'phone') %>" id="phone" name="phone" maxlength="11" inputmode="tel" placeholder="01xxxxxxxxx" value="<%= c.phone || '' %>">
+          <%- fieldError(errors,'phone') %>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">E-mail *</label>
+          <input class="form-control<%= isInvalid(errors,'email') %>" id="email" name="email" type="email" value="<%= c.email || '' %>">
+          <%- fieldError(errors,'email') %>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="address">Installation address *</label>
+          <input class="form-control<%= isInvalid(errors,'address') %>" id="address" name="address" value="<%= c.address || '' %>">
+          <%- fieldError(errors,'address') %>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="area_id">Service area *</label>
+          <select class="form-select<%= isInvalid(errors,'area_id') %>" id="area_id" name="area_id">
+            <option value="">Choose…</option>
+            <% for (const a of areas) { %><option value="<%= a.area_id %>" <%= String(c.area_id) === String(a.area_id) ? 'selected' : '' %>><%= a.name %>, <%= a.city %><%= a.is_covered ? '' : ' (not covered yet)' %></option><% } %>
+          </select>
+          <%- fieldError(errors,'area_id') %>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="date_of_birth">Date of birth</label>
+          <input class="form-control" type="date" id="date_of_birth" name="date_of_birth" value="<%= c.date_of_birth || '' %>">
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> <%= isNew ? 'Register' : 'Save changes' %></button>
+        <a class="btn btn-outline-secondary" href="<%= isNew ? '/customers' : '/customers/' + c.customer_id %>">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

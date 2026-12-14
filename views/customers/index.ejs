@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Customers</h1>
+  <% if (['Agent','Admin'].includes(user.role)) { %><a href="/customers/new" class="btn btn-primary"><i class="bi bi-person-plus"></i> Register customer</a><% } %>
+</div>
+<form class="card card-body mb-3" method="get" action="/customers">
+  <div class="input-group">
+    <input class="form-control" name="q" value="<%= q %>" placeholder="Search by name, national ID, phone or customer ID" aria-label="Search">
+    <button class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+    <% if (q) { %><a class="btn btn-outline-secondary" href="/customers">Clear</a><% } %>
+  </div>
+</form>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light"><tr><th>ID</th><th>Name</th><th class="d-none d-md-table-cell">National ID</th><th>Phone</th><th class="d-none d-lg-table-cell">Area</th><th class="d-none d-md-table-cell">Plan</th><th>Status</th></tr></thead>
+      <tbody>
+      <% if (!customers.length) { %><tr><td colspan="7" class="text-center text-muted py-4">No customer found.</td></tr><% } %>
+      <% for (const c of customers) { %>
+        <tr onclick="location='/customers/<%= c.customer_id %>'" style="cursor:pointer">
+          <td><%= c.customer_id %></td><td><a href="/customers/<%= c.customer_id %>"><%= c.full_name %></a></td>
+          <td class="d-none d-md-table-cell"><%= c.national_id %></td><td><%= c.phone %></td>
+          <td class="d-none d-lg-table-cell"><%= c.area_name %>, <%= c.city %></td><td class="d-none d-md-table-cell"><%= c.plan_name || '—' %></td>
+          <td><span class="badge bg-<%= badge(c.status) %>"><%= c.status %></span></td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

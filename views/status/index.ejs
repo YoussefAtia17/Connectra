@@ -1,0 +1,52 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Service status</h1>
+<div class="row g-3 mb-3">
+  <% for (const a of board) { %>
+  <div class="col-sm-6 col-lg-4"><div class="card h-100 border-start border-4 border-<%= badge(a.status) %>"><div class="card-body">
+    <div class="d-flex justify-content-between"><h2 class="h6 mb-0"><%= a.name %>, <%= a.city %></h2><span class="badge bg-<%= badge(a.status) %>"><%= a.status %></span></div>
+    <p class="small text-muted mb-0"><%= a.description || (a.is_covered ? 'Service is working normally.' : 'Area not covered yet.') %></p>
+    <% if (a.start_time) { %><p class="small mb-0">Since <%= a.start_time.slice(0,16) %></p><% } %>
+  </div></div></div>
+  <% } %>
+</div>
+<div class="row g-3 mb-3">
+  <% if (['TechSupport','Admin'].includes(user.role)) { %>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-exclamation-triangle"></i> Record outage / maintenance</div><div class="card-body">
+      <form method="post" action="/status" novalidate>
+        <div class="row g-2">
+          <div class="col-sm-6"><select class="form-select<%= isInvalid(errors,'area_id') %>" name="area_id" aria-label="Area"><option value="">Area…</option>
+            <% for (const a of areas) { %><option value="<%= a.area_id %>" <%= String(e.area_id) === String(a.area_id) ? 'selected' : '' %>><%= a.name %></option><% } %></select><%- fieldError(errors,'area_id') %></div>
+          <div class="col-sm-6"><select class="form-select<%= isInvalid(errors,'event_type') %>" name="event_type" aria-label="Type">
+            <% for (const v of ['Outage', 'Maintenance', 'Degraded']) { %><option <%= e.event_type === v ? 'selected' : '' %>><%= v %></option><% } %></select><%- fieldError(errors,'event_type') %></div>
+          <div class="col-12"><input class="form-control<%= isInvalid(errors,'description') %>" name="description" placeholder="Description and estimated end time" value="<%= e.description || '' %>"><%- fieldError(errors,'description') %></div>
+        </div>
+        <button class="btn btn-danger mt-2">Record and notify customers</button>
+      </form>
+    </div></div>
+  </div>
+  <% } %>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-activity"></i> Check a customer line</div><div class="card-body">
+      <form method="get" action="/status"><div class="input-group">
+        <input class="form-control" name="customer" value="<%= q %>" placeholder="Customer ID, phone or national ID" aria-label="Customer"><button class="btn btn-outline-primary">Check</button></div></form>
+      <% if (line) { %>
+        <div class="alert alert-<%= line.state === 'Online' ? 'success' : 'warning' %> mt-3 mb-0" id="line-result">
+          <% if (lineCustomer) { %><b><%= lineCustomer.full_name %></b> — <% } %>Line state: <b><%= line.state %></b><br><span class="small"><%= line.detail %></span></div>
+      <% } %>
+    </div></div>
+  </div>
+</div>
+<div class="card"><div class="card-header">Event history</div><div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <thead class="table-light"><tr><th>#</th><th>Area</th><th>Type</th><th class="d-none d-md-table-cell">Description</th><th>Start</th><th>End</th><th>Tickets</th><th>State</th><th></th></tr></thead>
+    <tbody><% for (const h of history) { %>
+      <tr><td><%= h.status_id %></td><td><%= h.area_name %></td><td><span class="badge bg-<%= badge(h.event_type) %>"><%= h.event_type %></span></td><td class="d-none d-md-table-cell small"><%= h.description %></td>
+      <td class="small"><%= h.start_time.slice(0,16) %></td><td class="small"><%= h.end_time ? h.end_time.slice(0,16) : '—' %></td><td><%= h.ticket_count %></td>
+      <td><span class="badge bg-<%= h.state === 'Active' ? 'danger' : 'success' %>"><%= h.state %></span></td>
+      <td><% if (h.state === 'Active' && ['TechSupport','Admin'].includes(user.role)) { %><form method="post" action="/status/<%= h.status_id %>/resolve" data-confirm="Mark this event as resolved?"><button class="btn btn-sm btn-success">Resolve</button></form><% } %></td></tr>
+    <% } %>
+    <% if (!history.length) { %><tr><td colspan="9" class="text-muted text-center">No events.</td></tr><% } %></tbody>
+  </table>
+</div></div>
+<%- include('../partials/footer') %>

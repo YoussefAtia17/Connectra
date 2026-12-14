@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">My plan</h1>
+<% if (sub) { %>
+<div class="alert alert-light border">Current plan: <b><%= sub.plan_name %></b> — <span class="badge bg-<%= badge(sub.status) %>"><%= sub.status %></span>
+  <% if (sub.next_plan_name) { %><br><i class="bi bi-arrow-repeat"></i> Will change to <b><%= sub.next_plan_name %></b> from the next billing month.<% } %></div>
+<% } %>
+<div class="row g-3">
+  <% for (const p of plans) { const isCurrent = sub && sub.plan_id === p.plan_id; %>
+  <div class="col-sm-6 col-lg-4"><div class="card plan-card h-100 <%= isCurrent ? 'current' : '' %>"><div class="card-body d-flex flex-column">
+    <h2 class="h5"><%= p.name %> <% if (isCurrent) { %><span class="badge bg-success">Current</span><% } %></h2>
+    <div class="display-6 fw-semibold"><%= p.speed_mbps %> <small class="fs-6">Mbps</small></div>
+    <p class="mb-1"><%= p.quota_gb ? p.quota_gb + ' GB / month' : 'Unlimited quota' %></p>
+    <p class="small text-muted flex-grow-1"><%= p.description %></p>
+    <div class="fs-5 mb-2"><%= money(p.monthly_price) %> EGP <small class="text-muted">/ month + VAT</small></div>
+    <% if (!sub) { %>
+      <form method="post" action="/portal/plan/subscribe" data-confirm="Subscribe to <%= p.name %>?"><input type="hidden" name="plan_id" value="<%= p.plan_id %>"><button class="btn btn-primary w-100">Subscribe</button></form>
+    <% } else if (!isCurrent && ['Active','Pending'].includes(sub.status)) { %>
+      <form method="post" action="/portal/plan/change" data-confirm="Change your plan to <%= p.name %>?"><input type="hidden" name="plan_id" value="<%= p.plan_id %>"><button class="btn btn-outline-primary w-100"><%= p.monthly_price > sub.monthly_price ? 'Upgrade' : 'Downgrade' %></button></form>
+    <% } %>
+  </div></div></div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

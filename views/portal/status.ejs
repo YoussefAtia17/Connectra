@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Service status</h1>
+<div class="card mb-3 border-start border-4 border-<%= outage ? badge(outage.event_type) : 'success' %>"><div class="card-body">
+  <h2 class="h5">Your area: <%= c.area_name %>, <%= c.city %></h2>
+  <% if (outage) { %><p class="mb-0"><span class="badge bg-<%= badge(outage.event_type) %>"><%= outage.event_type %></span> <%= outage.description %> — since <%= outage.start_time.slice(0,16) %></p>
+  <% } else { %><p class="mb-0 text-success"><i class="bi bi-check-circle"></i> The service is working normally.</p><% } %>
+</div></div>
+<div class="card"><div class="card-header">All areas</div><ul class="list-group list-group-flush">
+  <% for (const a of board) { %><li class="list-group-item d-flex justify-content-between"><span><%= a.name %>, <%= a.city %></span><span class="badge bg-<%= badge(a.status) %>"><%= a.is_covered || a.status !== 'Normal' ? a.status : 'Coming soon' %></span></li><% } %>
+</ul></div>
+<%- include('../partials/footer') %>

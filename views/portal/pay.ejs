@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/portal/invoices">My invoices</a></li><li class="breadcrumb-item active">Pay <%= inv.invoice_number %></li></ol></nav>
+<div class="card mx-auto" style="max-width:520px">
+  <div class="card-header"><i class="bi bi-shield-lock"></i> Secure payment — NetLink Pay (sandbox gateway)</div>
+  <div class="card-body">
+    <p class="mb-3">Invoice <b><%= inv.invoice_number %></b> (<%= inv.billing_month %>)<br>Amount: <span class="fs-4 fw-semibold"><%= money(inv.total) %> EGP</span></p>
+    <% if (error) { %><div class="alert alert-danger" id="pay-error"><i class="bi bi-x-circle"></i> <%= error %></div><% } %>
+    <% if (!['Unpaid','Overdue'].includes(inv.status)) { %><div class="alert alert-info">This invoice is <%= inv.status %>.</div><% } else { %>
+    <form method="post" action="/portal/invoices/<%= inv.invoice_id %>/pay" autocomplete="off">
+      <div class="mb-3"><label class="form-label" for="number">Card number</label><input class="form-control" id="number" name="number" inputmode="numeric" placeholder="4242 4242 4242 4242" required></div>
+      <div class="row g-2 mb-3">
+        <div class="col-6"><label class="form-label" for="expiry">Expiry (MM/YY)</label><input class="form-control" id="expiry" name="expiry" placeholder="12/29" required></div>
+        <div class="col-6"><label class="form-label" for="cvv">CVV</label><input class="form-control" id="cvv" name="cvv" inputmode="numeric" maxlength="3" required></div>
+      </div>
+      <button class="btn btn-success w-100"><i class="bi bi-lock"></i> Pay <%= money(inv.total) %> EGP</button>
+      <p class="form-text mt-2 mb-0">Card data goes to the payment gateway only; NetLink stores the transaction reference. Test cards: 4242 4242 4242 4242 (approved), 4000 0000 0000 0002 (declined).</p>
+    </form>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>
