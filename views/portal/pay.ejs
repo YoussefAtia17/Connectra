@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/portal/invoices">My invoices</a></li><li class="breadcrumb-item active">Pay <%= inv.invoice_number %></li></ol></nav>
 <div class="card mx-auto" style="max-width:520px">
-  <div class="card-header"><i class="bi bi-shield-lock"></i> Secure payment — NetLink Pay (sandbox gateway)</div>
+  <div class="card-header"><i class="bi bi-shield-lock"></i> Secure payment — Connectra Pay (sandbox gateway)</div>
   <div class="card-body">
     <p class="mb-3">Invoice <b><%= inv.invoice_number %></b> (<%= inv.billing_month %>)<br>Amount: <span class="fs-4 fw-semibold"><%= money(inv.total) %> EGP</span></p>
     <% if (error) { %><div class="alert alert-danger" id="pay-error"><i class="bi bi-x-circle"></i> <%= error %></div><% } %>
@@ -13,7 +13,7 @@
         <div class="col-6"><label class="form-label" for="cvv">CVV</label><input class="form-control" id="cvv" name="cvv" inputmode="numeric" maxlength="3" required></div>
       </div>
       <button class="btn btn-success w-100"><i class="bi bi-lock"></i> Pay <%= money(inv.total) %> EGP</button>
-      <p class="form-text mt-2 mb-0">Card data goes to the payment gateway only; NetLink stores the transaction reference. Test cards: 4242 4242 4242 4242 (approved), 4000 0000 0000 0002 (declined).</p>
+      <p class="form-text mt-2 mb-0">Card data goes to the payment gateway only; Connectra stores the transaction reference. Test cards: 4242 4242 4242 4242 (approved), 4000 0000 0000 0002 (declined).</p>
     </form>
     <% } %>
   </div>

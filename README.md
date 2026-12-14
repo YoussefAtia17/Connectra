@@ -1,4 +1,4 @@
-# NetLink CRM — ISP Customer Relationship Management System
+# Connectra — ISP Customer Relationship Management System
 
 Software Engineering course project, Phase 2. A web application for a home-internet provider:
 customers, service plans and subscriptions, monthly billing and payments, support tickets,
@@ -18,10 +18,10 @@ Software Engineering course project, Phase 2 (December 2026).
 
 ## Documents
 
-- `docs/NetLink_CRM_SRS_v2.0.pdf`: Software Requirements Specification (IEEE template)
+- `docs/Connectra_SRS_v2.0.pdf`: Software Requirements Specification (IEEE template)
 - `docs/Test_Cases.pdf`: 45 test cases and the manual run script
 - `docs/diagrams/`: all UML diagrams (`.drawio` source + `.png` exported from draw.io)
-- `docs/NetLink_CRM_Poster.pdf`: project poster
+- `docs/Connectra_Poster.pdf`: project poster
 
 ## Run it
 

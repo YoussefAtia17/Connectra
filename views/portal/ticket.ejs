@@ -24,7 +24,7 @@
 <% if (t.rating) { %><p>Your rating: <% for (let i = 1; i <= 5; i++) { %><i class="bi bi-star<%= i <= t.rating ? '-fill text-warning' : '' %>"></i><% } %></p><% } %>
 <div class="card"><div class="card-header">Conversation</div><div class="card-body">
   <% if (!comments.length) { %><p class="text-muted">No replies yet.</p><% } %>
-  <% for (const cm of comments) { %><div class="comment <%= cm.role === 'Customer' ? '' : 'staff' %> ps-3 mb-3"><div class="small text-muted"><b><%= cm.role === 'Customer' ? 'You' : 'NetLink support' %></b> · <%= cm.created_at %></div><div style="white-space:pre-line"><%= cm.comment %></div></div><% } %>
+  <% for (const cm of comments) { %><div class="comment <%= cm.role === 'Customer' ? '' : 'staff' %> ps-3 mb-3"><div class="small text-muted"><b><%= cm.role === 'Customer' ? 'You' : 'Connectra support' %></b> · <%= cm.created_at %></div><div style="white-space:pre-line"><%= cm.comment %></div></div><% } %>
   <% if (t.status !== 'Closed') { %><form method="post" action="/portal/tickets/<%= t.ticket_id %>/comment"><div class="input-group"><input class="form-control" name="comment" placeholder="Write a reply…" aria-label="Reply" required><button class="btn btn-outline-primary">Send</button></div></form><% } %>
 </div></div>
 <%- include('../partials/footer') %>

@@ -43,15 +43,15 @@ function seed({ quiet = false } = {}) {
   db.run("INSERT INTO ServicePlan (name, speed_mbps, quota_gb, monthly_price, description, is_active) VALUES ('Legacy 16', 16, 100, 180, 'Old ADSL plan (retired)', 0)");
 
   // ---- Staff (Admin is created directly, the rest through the model) ----
-  const adminId = User.create({ username: 'admin', email: 'admin@netlink.eg', password: PW, role: 'Admin' });
+  const adminId = User.create({ username: 'admin', email: 'admin@connectra.eg', password: PW, role: 'Admin' });
   db.run("INSERT INTO Employee (user_id, full_name, department, job_title, hire_date) VALUES (?, 'Omar Hassan', 'IT', 'System Administrator', '2022-01-10')", adminId);
   const staff = [
-    ['Mona Adel', 'agent', 'agent@netlink.eg', 'Agent', '01001234501'],
-    ['Karim Fathy', 'agent2', 'agent2@netlink.eg', 'Agent', '01001234502'],
-    ['Youssef Samir', 'tech', 'tech@netlink.eg', 'TechSupport', '01001234503'],
-    ['Hana Mostafa', 'tech2', 'tech2@netlink.eg', 'TechSupport', '01001234504'],
-    ['Ahmed Nabil', 'billing', 'billing@netlink.eg', 'Billing', '01001234505'],
-    ['Salma Ibrahim', 'manager', 'manager@netlink.eg', 'Manager', '01001234506'],
+    ['Mona Adel', 'agent', 'agent@connectra.eg', 'Agent', '01001234501'],
+    ['Karim Fathy', 'agent2', 'agent2@connectra.eg', 'Agent', '01001234502'],
+    ['Youssef Samir', 'tech', 'tech@connectra.eg', 'TechSupport', '01001234503'],
+    ['Hana Mostafa', 'tech2', 'tech2@connectra.eg', 'TechSupport', '01001234504'],
+    ['Ahmed Nabil', 'billing', 'billing@connectra.eg', 'Billing', '01001234505'],
+    ['Salma Ibrahim', 'manager', 'manager@connectra.eg', 'Manager', '01001234506'],
   ];
   const ids = {};
   for (const [full_name, username, email, role, phone] of staff) {
@@ -147,7 +147,7 @@ function seed({ quiet = false } = {}) {
   ServiceStatus.record({ area_id: 1, event_type: 'Outage', description: 'Power failure at Nasr City exchange, estimated fix 6 PM' }, tech);
   T(custIds[11], 'Technical', 'High', 'No connection since noon', 'The internet stopped working at noon today.', '2026-12-14 12:30:00');
 
-  db.run("UPDATE Notification SET message = 'Welcome to NetLink! Your portal account is ready. Username: your e-mail.' WHERE message LIKE 'Welcome%'");
+  db.run("UPDATE Notification SET message = 'Welcome to Connectra! Your portal account is ready. Username: your e-mail.' WHERE message LIKE 'Welcome%'");
   if (!quiet) console.log(`Seed complete: ${custIds.length} customers, ${staff.length + 1} staff, password for all accounts: ${PW}`);
 }
 

@@ -52,8 +52,8 @@ test('TC-10 deactivating a customer disables the portal login but keeps history'
   assert.ok(db.get('SELECT COUNT(*) n FROM Invoice i JOIN Subscription s USING (subscription_id) WHERE s.customer_id = 9').n > 0);
 });
 test('Admin creates a staff user with a role; duplicate username is refused', () => {
-  const r = User.createStaff({ full_name: 'New Agent', username: 'agent3', email: 'agent3@netlink.eg', role: 'Agent', password: 'Start1234' }, ADMIN);
+  const r = User.createStaff({ full_name: 'New Agent', username: 'agent3', email: 'agent3@connectra.eg', role: 'Agent', password: 'Start1234' }, ADMIN);
   assert.ok(r.userId);
-  const dup = User.createStaff({ full_name: 'Dup', username: 'agent3', email: 'agent4@netlink.eg', role: 'Agent', password: 'Start1234' }, ADMIN);
+  const dup = User.createStaff({ full_name: 'Dup', username: 'agent3', email: 'agent4@connectra.eg', role: 'Agent', password: 'Start1234' }, ADMIN);
   assert.ok(dup.errors.username);
 });

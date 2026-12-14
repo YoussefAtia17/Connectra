@@ -10,7 +10,7 @@ const bus = require('./EventBus');
 class NotificationObserver {
   update(eventName, d) {
     const messages = {
-      'customer.registered':  () => [d.customerId, 'SMS', `Welcome to NetLink! Your portal username is ${d.username} and temporary password is ${d.tempPassword}.`],
+      'customer.registered':  () => [d.customerId, 'SMS', `Welcome to Connectra! Your portal username is ${d.username} and temporary password is ${d.tempPassword}.`],
       'subscription.created': () => [d.customerId, 'SMS', `Your subscription to ${d.planName} was created (status: Pending installation).`],
       'subscription.changed': () => [d.customerId, 'Portal', `Your subscription is now ${d.status}${d.reason ? ' (' + d.reason + ')' : ''}.`],
       'invoice.generated':    () => [d.customerId, 'Email', `Invoice ${d.invoiceNumber} for ${d.month}: ${d.total.toFixed(2)} EGP, due ${d.dueDate}.`],
