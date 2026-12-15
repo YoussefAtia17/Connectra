@@ -20,6 +20,7 @@ Software Engineering course project, Phase 2 (December 2026).
 
 - `docs/Connectra_SRS_v2.0.pdf`: Software Requirements Specification (IEEE template)
 - `docs/Test_Cases.pdf`: 45 test cases and the manual run script
+- `docs/Connectra_Test_Run.mp4`: silent video of the manual test run (login → every role → `npm test`), each step labelled with its test case ID
 - `docs/diagrams/`: all UML diagrams (`.drawio` source + `.png` exported from draw.io)
 - `docs/Connectra_Poster.pdf`: project poster
 
