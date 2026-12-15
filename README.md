@@ -32,7 +32,7 @@ Needs Node.js 22.5 or newer (uses the built-in `node:sqlite`).
 npm install      # once
 npm run seed     # (re)create the demo database in data/isp_crm.db
 npm start        # http://localhost:3000
-npm test         # 44 automated test cases (node:test)
+npm test         # 45 automated test cases (node:test)
 ```
 
 ## Demo accounts
