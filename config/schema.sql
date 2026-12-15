@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS Subscription (
   customer_id     INTEGER NOT NULL REFERENCES Customer(customer_id),
   plan_id         INTEGER NOT NULL REFERENCES ServicePlan(plan_id),
   next_plan_id    INTEGER REFERENCES ServicePlan(plan_id),
+  next_plan_month TEXT,            -- YYYY-MM: first billing month of the scheduled plan
   start_date      TEXT NOT NULL,
   end_date        TEXT,
   status          TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending','Active','Suspended','Cancelled')),

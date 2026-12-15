@@ -4,6 +4,7 @@ const { db, ADMIN, userId, newCustomer } = require('./helpers');
 const ServicePlan = require('../models/ServicePlan');
 const Customer = require('../models/Customer');
 const Subscription = require('../models/Subscription');
+const { currentMonth, nextMonth } = require('../utils/dates');
 
 test('TC-11 admin creates a new service plan', () => {
   const r = ServicePlan.save({ name: 'Student 50', speed_mbps: '50', quota_gb: '200', monthly_price: '300' }, ADMIN);
@@ -46,7 +47,10 @@ test('TC-17 plan change on an active subscription applies from the next billing 
   assert.equal(r.effective, 'next month');
   const after = Subscription.findById(s.subscription_id);
   assert.equal(after.plan_name, 'Home 100'); assert.equal(after.next_plan_name, 'Super 200');
-  Subscription.applyScheduledChanges();
+  const thisMonth = currentMonth();
+  Subscription.applyScheduledChanges(thisMonth);      // billing this month: still the old plan
+  assert.equal(Subscription.findById(s.subscription_id).plan_name, 'Home 100');
+  Subscription.applyScheduledChanges(nextMonth(thisMonth)); // next month's billing: new plan
   assert.equal(Subscription.findById(s.subscription_id).plan_name, 'Super 200');
 });
 test('Invalid state change (Cancelled -> Active) is refused', () => {

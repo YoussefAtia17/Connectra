@@ -2,7 +2,7 @@ const Database = require('../config/Database');
 const Area = require('./Area');
 const ServicePlan = require('./ServicePlan');
 const bus = require('../patterns/EventBus');
-const { today, now } = require('../utils/dates');
+const { today, now, currentMonth, nextMonth } = require('../utils/dates');
 
 const SELECT = `SELECT s.*, p.name AS plan_name, p.speed_mbps, p.quota_gb, p.monthly_price,
     np.name AS next_plan_name, c.full_name AS customer_name, c.area_id
@@ -76,19 +76,25 @@ class Subscription {
     const overdue = Database.getInstance().get(`SELECT COUNT(*) AS n FROM Invoice WHERE subscription_id = ? AND status = 'Overdue'`, id).n;
     if (overdue) return { error: 'The customer has an overdue invoice. It must be paid before changing the plan.' };
     if (s.status === 'Pending') {      // not billed yet: change immediately
-      Database.getInstance().run('UPDATE Subscription SET plan_id = ?, next_plan_id = NULL WHERE subscription_id = ?', newPlanId, id);
+      Database.getInstance().run('UPDATE Subscription SET plan_id = ?, next_plan_id = NULL, next_plan_month = NULL WHERE subscription_id = ?', newPlanId, id);
     } else {
-      Database.getInstance().run('UPDATE Subscription SET next_plan_id = ? WHERE subscription_id = ?', newPlanId, id);
+      // the current month is billed on the old plan; the new plan starts with next month's invoice
+      Database.getInstance().run('UPDATE Subscription SET next_plan_id = ?, next_plan_month = ? WHERE subscription_id = ?',
+        newPlanId, nextMonth(currentMonth()), id);
     }
     bus.publish('subscription.changed', { customerId: s.customer_id, status: s.status,
       reason: `plan change to ${plan.name}${s.status === 'Pending' ? '' : ' from next billing month'}`, byUserId, entity: 'Subscription', entityId: id });
     return { ok: true, effective: s.status === 'Pending' ? 'now' : 'next month' };
   }
 
-  /** Applies scheduled plan changes (called at the start of a billing run). */
-  static applyScheduledChanges() {
-    Database.getInstance().run(`UPDATE Subscription SET plan_id = next_plan_id, next_plan_id = NULL
-      WHERE next_plan_id IS NOT NULL AND status IN ('Active','Suspended')`);
+  /**
+   * Applies scheduled plan changes that are due for the given billing month (YYYY-MM).
+   * Called at the start of a billing run, so a change made in December is billed from January.
+   */
+  static applyScheduledChanges(month = '9999-12') {
+    Database.getInstance().run(`UPDATE Subscription SET plan_id = next_plan_id, next_plan_id = NULL, next_plan_month = NULL
+      WHERE next_plan_id IS NOT NULL AND status IN ('Active','Suspended')
+        AND (next_plan_month IS NULL OR next_plan_month <= ?)`, month);
   }
 }
 module.exports = Subscription;

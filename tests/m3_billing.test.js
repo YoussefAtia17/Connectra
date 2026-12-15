@@ -1,6 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { db, ADMIN, userId } = require('./helpers');
+const { db, ADMIN, userId, newCustomer } = require('./helpers');
+const Customer = require('../models/Customer');
+const { currentMonth, nextMonth } = require('../utils/dates');
 const Invoice = require('../models/Invoice');
 const Payment = require('../models/Payment');
 const Subscription = require('../models/Subscription');
@@ -65,4 +67,16 @@ test('Delegation: the payment gateway can be replaced at runtime', () => {
   const inv = Invoice.list({ status: 'Unpaid' })[0] || Invoice.list({ status: 'Overdue' })[0];
   assert.match(Payment.payOnline(inv.invoice_id, GOOD, ADMIN).error, /Gateway offline/);
   Payment.setGateway(old);
+});
+test('TC-17 a plan change is billed on the old plan this month and on the new plan next month', () => {
+  const c = Customer.register(newCustomer({ national_id: '29901011230017', email: 'plan.change@mail.com', phone: '01099990017' }), ADMIN);
+  const subId = Subscription.subscribe(c.customerId, 2, ADMIN).subscriptionId;      // Home 70 = 400 EGP
+  Subscription.setStatus(subId, 'Active', ADMIN);
+  assert.equal(Subscription.changePlan(subId, 4, ADMIN).effective, 'next month');     // Super 200 = 900 EGP
+  const amountFor = m => db.get('SELECT amount FROM Invoice WHERE subscription_id = ? AND billing_month = ?', subId, m).amount;
+  const thisMonth = currentMonth(), next = nextMonth(thisMonth);
+  Invoice.generateMonthly(thisMonth, userId('billing'));
+  assert.equal(amountFor(thisMonth), 400);
+  Invoice.generateMonthly(next, userId('billing'));
+  assert.equal(amountFor(next), 900);
 });

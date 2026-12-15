@@ -29,7 +29,7 @@ class Invoice {
   static generateMonthly(month, byUserId, issueDate = today()) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { error: 'Month must be in the format YYYY-MM.' };
     const db = Database.getInstance();
-    Subscription.applyScheduledChanges();
+    Subscription.applyScheduledChanges(month);
     const subs = db.all(`SELECT s.subscription_id, s.customer_id, p.monthly_price FROM Subscription s
       JOIN ServicePlan p ON p.plan_id = s.plan_id WHERE s.status = 'Active'`);
     let created = 0, skipped = 0, total = 0;

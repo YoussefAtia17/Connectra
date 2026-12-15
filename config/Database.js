@@ -20,6 +20,9 @@ class Database {
     this.connection.exec('PRAGMA foreign_keys = ON;');
     const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
     this.connection.exec(schema);
+    // Older databases: add the column used for scheduled plan changes
+    const cols = this.connection.prepare('PRAGMA table_info(Subscription)').all().map(c => c.name);
+    if (!cols.includes('next_plan_month')) this.connection.exec('ALTER TABLE Subscription ADD COLUMN next_plan_month TEXT');
   }
 
   /** Returns the single Database object, creating it on the first call. */
