@@ -16,6 +16,10 @@ service status (outages) and reports.
 
 Software Engineering course project, Phase 2 (December 2026).
 
+## Project management
+
+- [Jira board (Scrum, 4 sprints, SCRUM project)](https://ammarelkholy.atlassian.net/jira/software/projects/SCRUM/boards/1): epics, stories, sprints and the bug log. Access is by invitation.
+
 ## Documents
 
 - `docs/Connectra_SRS_v2.0.pdf`: Software Requirements Specification (IEEE template)
